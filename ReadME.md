@@ -67,6 +67,6 @@ MAYLANCERPROJECT/
 Ajayi Samson Olalekan
 University of Ibadan
 Frontend Developer | Web Enthusiast
-GitHub: https://github.com/SamsonOlalekan>
+GitHub: https://github.com/SamsonOlalekan
 Email: ajayisamson4real2020@gmail.com
 

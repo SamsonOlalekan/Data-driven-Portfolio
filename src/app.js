@@ -14,6 +14,7 @@ async function loadProfile() {
     renderExperience(data.experience);
     renderEducation(data.education);
     renderProjects(data.projects);
+    renderBlogPreviews();
     renderSkills(data.skills);
     renderCourses(data.courses);
     renderFooter(data.footer);
@@ -27,27 +28,35 @@ function renderHero(profile) {
   const heroSection = document.getElementById("hero");
   heroSection.className = "bg-slate-800";
   heroSection.innerHTML = `
-  <div class="py-16 md:py-24 max-w-5xl align-items-center flex-wrap mx-auto p-6 flex md:flex-row justify-between gap-8">
-  <!-- Left: Profile Image -->
-  <img 
-    src="${profile.photo.src}" 
-    alt="${profile.photo.alt}" 
-    class="w-62 h-62 rounded-full animate-fadeInUp object-cover md:object-center shadow-md border-3 border-stone-500"
-  />
+  <div class="py-12 md:py-16 max-w-5xl mx-auto p-6 flex flex-col items-center text-center gap-6">
+    <!-- Profile Image -->
+    <img 
+      src="${profile.photo.src}" 
+      alt="${profile.photo.alt}" 
+      class="w-40 h-40 rounded-full animate-fadeInUp object-cover shadow-md border-3 border-stone-500"
+    />
 
-  <!-- Right: Profile Content -->
-  <div class="flex-1 mx-4 text-center animate-slideInLeft justify-center md:text-left ml-5">
-    <h1 class="text-2xl mt-4 md:text-3xl animate-slideInRight font-bold text-gray-900 dark:text-white">
-      ${profile.name}
-    </h1>
-    <h1 class="mt-3 text-2xl md:text-xl flex-wrap font-bold text-indigo-300  animate-slideInRight  dark:text-indigo-300 slideInUp">
-      ${profile.role}
-    </h1>
-    <p class="mt-4 text-xl text-gray-600 dark:text-gray-300 animate-slideInUp leading-relaxed">
-      ${profile.summary}
-    </p>
+    <!-- Profile Content -->
+    <div class="flex-1 animate-slideInLeft">
+      <h1 class="text-xl md:text-2xl animate-slideInRight font-bold text-gray-100 dark:text-white">
+        ${profile.name}
+      </h1>
+      <p class="mt-2 text-lg md:text-xl font-semibold text-indigo-300 animate-slideInRight dark:text-indigo-300">
+        ${profile.role}
+      </p>
+      <p class="mt-3 text-sm md:text-base text-gray-300 dark:text-gray-300 animate-slideInUp leading-relaxed max-w-2xl mx-auto">
+        ${profile.summary}
+      </p>
+      
+      <!-- Blog Button -->
+      <div class="mt-6">
+        <a href="blog.html" class="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition duration-300 shadow-md hover:shadow-lg">
+          <i class="fas fa-blog"></i>
+          Read My Blog
+        </a>
+      </div>
+    </div>
   </div>
-</div>
 
   `;
 }
@@ -281,6 +290,54 @@ function renderProjects(projects) {
 }
 
 
+// Render Blog Previews
+async function renderBlogPreviews() {
+  const blogSection = document.getElementById("blog");
+  if (!blogSection) return;
+
+  try {
+    const response = await fetch("data/blogs.json");
+    const blogData = await response.json();
+    const blogs = blogData.blogs.slice(0, 3); // Show only first 3 blogs
+
+    blogSection.className = "card shadow-md rounded-lg p-6 mt-4";
+    blogSection.innerHTML = `
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="section-title text-2xl font-bold text-gray-100">Latest Blog Posts</h2>
+        <a href="blog.html" class="text-indigo-300 hover:text-indigo-100 text-sm font-semibold">View All →</a>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        ${blogs
+          .map(
+            (blog) => `
+          <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition hover:shadow-lg hover:scale-105 cursor-pointer"
+            onclick="window.location.href='blog.html?id=${blog.id}'">
+            <img src="${blog.thumbnail}" alt="${blog.title}" class="w-full h-40 object-cover">
+            <div class="p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-indigo-300 bg-indigo-900/30 px-2 py-1 rounded">${blog.category}</span>
+                <span class="text-xs text-gray-400">${blog.date}</span>
+              </div>
+              <h3 class="font-semibold text-lg mb-2 text-gray-900 dark:text-gray-100 line-clamp-2">${blog.title}</h3>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">${blog.excerpt}</p>
+              <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400">
+                <span>${blog.readTime}</span>
+                <span>By ${blog.author}</span>
+              </div>
+            </div>
+          </article>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  } catch (error) {
+    console.error("Error loading blogs:", error);
+  }
+}
+
+
 // Render Skills
 function renderSkills(skills) {
   const skillsSection = document.getElementById("skills");
@@ -347,6 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("experience"),
     document.getElementById("education"),
     document.getElementById("projects"),
+    document.getElementById("blog"),
     document.getElementById("skills"),
     document.getElementById("courses"),
   ];
